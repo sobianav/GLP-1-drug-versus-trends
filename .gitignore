@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Raw Medicaid downloads (about 3 GB); src/01_medicaid.py downloads them again
+data/raw/
+
+# System and secrets
+.DS_Store
+.env

@@ -13,7 +13,7 @@ OUT = Path("data/clean")
 # CMS replaces this file every month with a new name. To update, find the current link at
 # https://data.medicaid.gov (search "Applications, Eligibility Determinations, and Enrollment").
 URL = "https://download.medicaid.gov/data/pi-dataset-november-2026-release.csv"
-FIRST, LAST = "202001", "202512"          # same years as the prescription data
+FIRST, LAST = "202001", "202606"          # same quarters as the prescription data
 
 path = RAW / URL.rsplit("/", 1)[-1]
 if not path.exists():
@@ -54,7 +54,7 @@ for col in ["medicaid_enrollment", "medicaid_chip_enrollment"]:
     quarterly[col] = quarterly[col].round().astype(int)
 
 # Checks: 51 places (50 states + DC), 24 quarters each, 3 months per quarter, no gaps
-n_quarters = (int(LAST[:4]) - int(FIRST[:4]) + 1) * 4
+n_quarters = (int(LAST[:4]) - int(FIRST[:4])) * 4 + (int(LAST[4:]) - 1) // 3 + 1
 assert quarterly["state"].nunique() == 51, quarterly["state"].nunique()
 assert (quarterly.groupby("state").size() == n_quarters).all(), "a state is missing quarters"
 assert (quarterly["n_months"] >= 2).all(), "a quarter has fewer than 2 usable months"

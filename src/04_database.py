@@ -27,7 +27,8 @@ DRUGS = {
     "MOUNJARO": "tirzepatide", "ZEPBOUND": "tirzepatide",
     "TRULICITY": "dulaglutide",
     "VICTOZA": "liraglutide", "SAXENDA": "liraglutide", "LIRAGLUTIDE": "liraglutide",
-    "BYETTA": "exenatide", "BYDUREON": "exenatide",
+    "BYETTA": "exenatide", "BYDUREON": "exenatide", "EXENATIDE": "exenatide",
+    "FOUNDAYO": "orforglipron",
 }
 
 SCHEMA = """

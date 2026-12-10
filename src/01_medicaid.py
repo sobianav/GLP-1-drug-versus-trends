@@ -12,11 +12,13 @@ URLS = {
     2023: "https://download.medicaid.gov/data/sdud2023_updatedJuly2026.csv",
     2024: "https://download.medicaid.gov/data/sdud2024_updatedJuly2026.csv",
     2025: "https://download.medicaid.gov/data/sdud2025_updatedjuly2026.csv",
+    2026: "https://download.medicaid.gov/data/sdud2026_updated11242026.csv",   # Q1-Q2 only so far
     # 2018: "...", 2019: "...",
 }
 
 GLP1 = ("OZEMPIC|WEGOVY|MOUNJARO|ZEPBOUND|TRULICITY|VICTOZA|RYBELSUS|"
-        "SAXENDA|BYETTA|BYDUREON|LIRAGLUT|SEMAGLUT|TIRZEPAT|DULAGLUT")
+        "SAXENDA|BYETTA|BYDUREON|FOUNDAYO|LIRAGLUT|SEMAGLUT|TIRZEPAT|DULAGLUT|"
+        "EXENAT|EXANAT")   # EXANAT: a misspelling of generic exenatide in the 2026 file
 
 def download(year, url):
     path = RAW / url.rsplit("/", 1)[-1]   # keep the original filename
@@ -48,7 +50,8 @@ df = pd.concat(parts, ignore_index=True)
 
 # One name per drug: raw names are cut to 10 characters and vary in case ("OZEMPIC 0.", "Victoza 6M")
 GENERICS = {"LIRAGLUT": "LIRAGLUTIDE", "SEMAGLUT": "SEMAGLUTIDE",
-            "TIRZEPAT": "TIRZEPATIDE", "DULAGLUT": "DULAGLUTIDE"}
+            "TIRZEPAT": "TIRZEPATIDE", "DULAGLUT": "DULAGLUTIDE",
+            "EXENAT": "EXENATIDE", "EXANAT": "EXENATIDE"}
 df["product_name"] = df["product_name"].str.strip()
 df["drug"] = df["product_name"].str.upper().str.extract(f"({GLP1})", expand=False).replace(GENERICS)
 

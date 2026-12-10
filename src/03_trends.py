@@ -7,7 +7,7 @@ OUT = Path("data/clean"); OUT.mkdir(parents=True, exist_ok=True)
 # All five terms go in one request (Google's limit), so they share one 0-100 scale:
 # 100 = the single highest month for any of the terms.
 TERMS = ["Ozempic", "Wegovy", "Mounjaro", "Zepbound", "semaglutide"]
-TIMEFRAME = "2020-01-01 2025-12-31"
+TIMEFRAME = "2020-01-01 2026-11-30"   # through the last full month
 
 pt = TrendReq(hl="en-US", tz=300)
 

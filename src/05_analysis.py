@@ -12,6 +12,7 @@ import pandas as pd
 
 FIG = Path("figures"); FIG.mkdir(exist_ok=True)
 N_TRAIN = 16        # 2020-2023; the 8 quarters of 2024-2025 are the test period
+LAST_YEAR = 2025    # the report covers 2020-2025, even though the database now has 2026 quarters
 
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = (
@@ -26,12 +27,14 @@ plt.rcParams.update({
 })
 
 con = sqlite3.connect("data/clean/glp1.db")
-overall = pd.read_sql("SELECT * FROM national_overall ORDER BY year, quarter", con)
+overall = pd.read_sql(f"SELECT * FROM national_overall WHERE year <= {LAST_YEAR} ORDER BY year, quarter", con)
 groups = pd.read_sql("""SELECT year, drug_group, SUM(prescriptions) AS prescriptions
                         FROM medicaid_national JOIN drugs USING (drug)
-                        GROUP BY year, drug_group""", con)
+                        WHERE year <= {LAST_YEAR}
+                        GROUP BY year, drug_group""".format(LAST_YEAR=LAST_YEAR), con)
 con.close()
 trends = pd.read_csv("data/clean/trends_us.csv", parse_dates=["date"], index_col="date")
+trends = trends[trends.index.year <= LAST_YEAR]
 
 
 # ---------- Charts ----------

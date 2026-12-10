@@ -83,6 +83,19 @@ CREATE TABLE medicaid_enrollment (
     PRIMARY KEY (state, year, quarter)
 );
 
+-- Hand-collected state coverage changes for GLP-1s used for obesity (data/clean/coverage_events.csv).
+-- state is NULL for national changes that apply to every state.
+CREATE TABLE coverage_events (
+    state          TEXT REFERENCES states(code),
+    effective_date TEXT NOT NULL,       -- YYYY-MM-DD
+    date_precision TEXT NOT NULL CHECK (date_precision IN ('day', 'month')),
+    change         TEXT NOT NULL CHECK (change IN ('added', 'dropped', 'restricted', 'reinstated', 'expanded', 'required')),
+    drugs          TEXT NOT NULL,
+    details        TEXT NOT NULL,
+    source_type    TEXT NOT NULL CHECK (source_type IN ('state_official', 'news', 'research')),
+    source_url     TEXT NOT NULL CHECK (source_url LIKE 'https://%')
+);
+
 -- All GLP-1 prescriptions per state and quarter, per 1,000 Medicaid enrollees.
 -- Suppressed counts are missing from the sums, so small states are understated (see n_suppressed).
 CREATE VIEW state_rates AS
@@ -144,7 +157,11 @@ tables = {
     "medicaid_national": national,
     "search_interest": search,
     "medicaid_enrollment": pd.read_csv(CLEAN / "medicaid_enrollment.csv"),
+    "coverage_events": pd.read_csv(CLEAN / "coverage_events.csv", dtype=str),
 }
+events = tables["coverage_events"]
+pd.to_datetime(events["effective_date"], format="%Y-%m-%d")    # fails on a badly written date
+assert not events.duplicated(["state", "effective_date", "change"]).any(), "duplicate coverage event"
 
 DB.unlink(missing_ok=True)
 con = sqlite3.connect(DB)

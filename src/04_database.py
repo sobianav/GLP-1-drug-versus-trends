@@ -71,6 +71,31 @@ CREATE TABLE search_interest (
     PRIMARY KEY (year, quarter, drug)
 );
 
+-- Average monthly Medicaid enrollment per quarter, from src/06_enrollment.py (50 states + DC)
+CREATE TABLE medicaid_enrollment (
+    state                    TEXT    NOT NULL REFERENCES states(code),
+    year                     INTEGER NOT NULL,
+    quarter                  INTEGER NOT NULL,
+    medicaid_enrollment      INTEGER NOT NULL,
+    medicaid_chip_enrollment INTEGER NOT NULL,
+    n_months                 INTEGER NOT NULL,   -- usable monthly counts behind the average
+    footnotes                TEXT,               -- CMS notes on how the state counted
+    PRIMARY KEY (state, year, quarter)
+);
+
+-- All GLP-1 prescriptions per state and quarter, per 1,000 Medicaid enrollees.
+-- Suppressed counts are missing from the sums, so small states are understated (see n_suppressed).
+CREATE VIEW state_rates AS
+SELECT u.state, u.year, u.quarter,
+       SUM(u.prescriptions)  AS prescriptions,
+       SUM(u.n_suppressed)   AS n_suppressed,
+       SUM(u.n_rows)         AS n_rows,
+       e.medicaid_enrollment,
+       ROUND(1000.0 * SUM(u.prescriptions) / e.medicaid_enrollment, 2) AS rx_per_1000
+FROM medicaid_utilization u
+JOIN medicaid_enrollment e USING (state, year, quarter)
+GROUP BY u.state, u.year, u.quarter;
+
 -- Searches next to prescriptions, for the brands that have both
 CREATE VIEW national_by_drug AS
 SELECT s.year, s.quarter, s.drug, d.drug_group, s.interest, m.prescriptions, m.total_amount
@@ -118,6 +143,7 @@ tables = {
     "medicaid_utilization": medicaid,
     "medicaid_national": national,
     "search_interest": search,
+    "medicaid_enrollment": pd.read_csv(CLEAN / "medicaid_enrollment.csv"),
 }
 
 DB.unlink(missing_ok=True)

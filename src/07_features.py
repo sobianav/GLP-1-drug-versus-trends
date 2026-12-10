@@ -87,10 +87,16 @@ def features(state, group_share, obesity_share, national, search, events, k, h):
     out["search_growth_ahead"] = np.log(s[k + h] / s[k])    # known in real time
     state_events = window[window["state"].notna()]
     out["coverage_cut_ahead"] = out.index.isin(
-        state_events.loc[state_events["change"].isin(["dropped", "restricted"]), "state"]).astype(int)
+        state_events.loc[state_events["change"] == "dropped", "state"]).astype(int)
+    # A restriction (e.g. Massachusetts moving adults from Wegovy to Zepbound) kept people covered
+    out["coverage_restricted_ahead"] = out.index.isin(
+        state_events.loc[state_events["change"] == "restricted", "state"]).astype(int)
     out["coverage_gain_ahead"] = out.index.isin(
         state_events.loc[state_events["change"].isin(["added", "reinstated", "expanded"]), "state"]).astype(int)
     out["national_coverage_change_ahead"] = int(window["state"].isna().any())
+    # Coverage rule: when weight-loss coverage ends, expect the weight-loss brands' share to disappear.
+    # Stored as a log change (0 when no cut is coming), e.g. a 58% share -> log(1 - 0.58) = -0.87
+    out["cut_rule_log_change"] = np.log(1 - out["share_obesity_brands"].clip(upper=0.95)) * out["coverage_cut_ahead"]
     return out.reset_index()
 
 

@@ -94,6 +94,12 @@ def features(state, group_share, obesity_share, national, search, events, k, h):
     out["coverage_gain_ahead"] = out.index.isin(
         state_events.loc[state_events["change"].isin(["added", "reinstated", "expanded"]), "state"]).astype(int)
     out["national_coverage_change_ahead"] = int(window["state"].isna().any())
+    # A change in the last two published quarters: tells the model a recent drop or jump is real,
+    # not a reporting blip that will bounce back
+    recent = events[(events["k"] >= k - 1) & (events["k"] <= k) & events["state"].notna()]
+    out["coverage_cut_recent"] = out.index.isin(recent.loc[recent["change"] == "dropped", "state"]).astype(int)
+    out["coverage_gain_recent"] = out.index.isin(
+        recent.loc[recent["change"].isin(["added", "reinstated", "expanded"]), "state"]).astype(int)
     # Coverage rule: when weight-loss coverage ends, expect the weight-loss brands' share to disappear.
     # Stored as a log change (0 when no cut is coming), e.g. a 58% share -> log(1 - 0.58) = -0.87
     out["cut_rule_log_change"] = np.log(1 - out["share_obesity_brands"].clip(upper=0.95)) * out["coverage_cut_ahead"]

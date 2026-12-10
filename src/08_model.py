@@ -27,7 +27,7 @@ FEATURES = [
     "enrollment_growth_1q", "share_suppressed", "share_semaglutide", "share_tirzepatide",
     "share_obesity_brands", "national_growth_1q", *SEARCH,
     "coverage_cut_ahead", "coverage_restricted_ahead", "coverage_gain_ahead", "national_coverage_change_ahead",
-    "cut_rule_log_change",
+    "cut_rule_log_change", "coverage_cut_recent", "coverage_gain_recent",
 ] + [f"target_q{q}" for q in (2, 3, 4)]   # season, as yes/no columns (Q1 is the reference)
 
 
@@ -82,7 +82,13 @@ def predict_growth(name, train, test):
     else:
         fit_args = {"sample_weight": weight}
     model.fit(train[cols], train["target_log_growth"] - train["cut_rule_log_change"], **fit_args)
-    return rule + model.predict(test[cols])
+    pred = rule + model.predict(test[cols])
+    # Right after a coverage cut the model has almost no comparable history (its one example,
+    # North Carolina, reinstated coverage and bounced back), so it wrongly expects a rebound.
+    # For those states, use the coverage rule alone: no rebound unless coverage returns.
+    after_cut = ((test["coverage_cut_recent"] == 1) & (test["coverage_gain_recent"] == 0)
+                 & (test["coverage_gain_ahead"] == 0))
+    return np.where(after_cut, rule, pred)
 
 
 # ---------- Testing ----------

@@ -11,6 +11,7 @@ pages = st.navigation([
     st.Page("views/state.py", title="State", default=True),
     st.Page("views/overview.py", title="All states"),
     st.Page("views/accuracy.py", title="Accuracy"),
+    st.Page("views/figures.py", title="National trends"),
     st.Page("views/methods.py", title="Methods & limits"),
 ])
 pages.run()

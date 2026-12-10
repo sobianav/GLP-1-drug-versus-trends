@@ -4,7 +4,7 @@ Medicaid publishes each state's prescription data months after a quarter ends. T
 prescriptions (Ozempic, Wegovy, Mounjaro, Zepbound and others) for the quarters not yet published, in all 50
 states and DC, and flags unusual changes such as the drops that follow a state ending coverage for weight loss.
 
-**Live app:** _link coming after deployment_
+**Live app:** https://glp-1-drug-versus-trends-jzd2qeytx2gjqnrinqvwyi.streamlit.app
 
 ## What's in the app
 - **State:** prescriptions by quarter with the forecast and its range, coverage changes, unusual-change flags with

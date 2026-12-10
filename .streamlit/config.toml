@@ -1,0 +1,5 @@
+[theme]
+base = "light"          # chart colors were checked against a light background
+
+[browser]
+gatherUsageStats = false

@@ -11,6 +11,8 @@ states and DC, and flags unusual changes such as the drops that follow a state e
   likely reasons, and the drug mix.
 - **All states:** early warnings and a table of every state.
 - **Accuracy:** the model compared with simple baselines.
+- **National trends:** the report's three national charts (prescriptions vs. searches, drug mix, searches by
+  drug), each with a short description. The same images are in `figures/`.
 - **Methods & limits:** data sources and what the tool can't tell you.
 
 ## Data
@@ -30,15 +32,21 @@ only data published at the time: 13.1% error, against 17.3% for repeating the la
 are somewhat optimistic because the coverage rules were designed after seeing the 2026 cuts; see the app's
 Accuracy page.
 
-## Run it
-Python 3.9 to 3.12.
+## Run it on your computer
+Needs Python 3.9 to 3.12 and git. The cleaned data and database are included, so nothing needs downloading.
 ```
+git clone https://github.com/sobianav/GLP-1-drug-versus-trends.git
+cd GLP-1-drug-versus-trends
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
 streamlit run app/app.py
 ```
+The app opens in your browser at http://localhost:8501. Press Ctrl+C in the terminal to stop it.
 
 ## Rebuild from scratch
-Run from the project folder, in order:
+Optional: only needed to refresh the data. The first script downloads about 3 GB. Run from the project folder,
+in order, for example `python src/01_medicaid.py`:
 
 | Script | What it does |
 |---|---|
